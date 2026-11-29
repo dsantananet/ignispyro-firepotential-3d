@@ -23,3 +23,7 @@
 .key-y-symbol{display:inline-block;color:#c62828;font-weight:900;font-size:18px;line-height:1;text-shadow:0 0 2px #fff,0 0 4px #fff}
 
 .download-source{display:inline-flex;align-items:center;justify-content:center;margin:auto 1rem;padding:.55rem .8rem;border:1px solid #ced6cd;border-radius:.35rem;background:#fff;color:#173d33;text-decoration:none;font-size:.78rem;white-space:nowrap}.download-source:hover{background:#eef3ed}
+
+/* Keep the map key inside its white card at every viewport width. */
+.legend{max-width:min(440px,calc(100% - 20px));min-width:0}.legend small{display:block;line-height:1.35;white-space:normal;overflow-wrap:anywhere}.map-keys{grid-template-columns:repeat(2,minmax(0,1fr))!important}.map-keys span{min-width:0;white-space:normal;overflow-wrap:anywhere;align-items:flex-start}.map-keys .key-y-symbol{flex:0 0 auto}
+@media(max-width:800px){.legend{max-width:min(360px,calc(100vw - 24px))}.map-keys{grid-template-columns:minmax(0,1fr)!important}}
