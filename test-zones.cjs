@@ -12,6 +12,7 @@ const ids=new Set(out.polygons.map(f=>f.properties.id));assert.equal(ids.size,4)
 assert.equal(JSON.stringify(input),before);
 assert.equal(Z.aggregate(input,[edge('A','B')],turf).polygons.length,4,'Disconnected equal components must not be bridged');
 assert.notEqual(Z.key(input[2].properties),Z.key(input[3].properties),'Different 2/3 pairs remain distinct');
+const east=polygon('east',true,true,true),south=polygon('south',true,true,true);Object.assign(east.properties,{aspect_sector:2,slope_band_deg:10,exposure_band:3,wind_sector:1});Object.assign(south.properties,{aspect_sector:4,slope_band_deg:10,exposure_band:3,wind_sector:1});assert.equal(Z.aggregate([east,south],[edge('east','south')],turf).polygons.length,2,'Different aspect classes must remain separate');
 console.log('General zones: same factors merge across physical values; 2/3 pairs, disconnected regions, source IDs and links preserved.');
 const small=polygon('small',true,true,true),large=polygon('large',true,false,true);
 Object.assign(small.properties,{area_ha:1,source_unit_ids:['small'],alignment_mask:7});Object.assign(large.properties,{area_ha:20,source_unit_ids:['large'],alignment_mask:5});
@@ -21,4 +22,5 @@ assert.equal(simplified.polygons.length,1);assert.equal(simplified.exceptions.le
 large.properties.wind_ok=false;assert.equal(Z.dominant(sample,turf,100).exceptions.length,0,'Do not absorb across wind alignment');
 large.properties.wind_ok=true;small.properties.area_ha=3;assert.equal(Z.dominant(sample,turf,100).exceptions.length,0,'Patch exceeds two-cell limit');
 small.properties.area_ha=1;large.properties.area_ha=5;assert.equal(Z.dominant(sample,turf,100).exceptions.length,0,'Host must be at least ten times patch area');
+small.properties.area_ha=1;large.properties.area_ha=20;small.properties.aspect_sector=2;large.properties.aspect_sector=4;assert.equal(Z.dominant(sample,turf,100).exceptions.length,0,'Do not absorb a small terrain patch across aspect classes');
 console.log('Small patches: thresholds, wind constraint, dominant class, original exception and input immutability passed.');
