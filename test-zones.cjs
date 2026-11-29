@@ -18,9 +18,9 @@ const small=polygon('small',true,true,true),large=polygon('large',true,false,tru
 Object.assign(small.properties,{area_ha:1,source_unit_ids:['small'],alignment_mask:7});Object.assign(large.properties,{area_ha:20,source_unit_ids:['large'],alignment_mask:5});
 const sample={polygons:[small,large],edges:[edge('small','large')]},snapshot=JSON.stringify(sample);
 const simplified=Z.dominant(sample,turf,100);
-assert.equal(simplified.polygons.length,1);assert.equal(simplified.exceptions.length,1);assert.equal(simplified.exceptions[0].properties.alignment_mask,7);assert.equal(simplified.polygons[0].properties.alignment_mask,5);assert(simplified.polygons[0].properties.mixed_alignment);assert.equal(JSON.stringify(sample),snapshot);
+assert.equal(simplified.polygons.length,2,'small patches with different CPS components must remain separate');assert.equal(simplified.exceptions.length,0,'do not hide a different CPS class as a point');assert(simplified.polygons.some(f=>f.properties.alignment_mask===7),'2/3 classification is retained');assert(simplified.polygons.some(f=>f.properties.alignment_mask===5),'1/3 classification is retained');assert.equal(JSON.stringify(sample),snapshot);
 large.properties.wind_ok=false;assert.equal(Z.dominant(sample,turf,100).exceptions.length,0,'Do not absorb across wind alignment');
 large.properties.wind_ok=true;small.properties.area_ha=3;assert.equal(Z.dominant(sample,turf,100).exceptions.length,0,'Patch exceeds two-cell limit');
 small.properties.area_ha=1;large.properties.area_ha=5;assert.equal(Z.dominant(sample,turf,100).exceptions.length,0,'Host must be at least ten times patch area');
 small.properties.area_ha=1;large.properties.area_ha=20;small.properties.aspect_sector=2;large.properties.aspect_sector=4;assert.equal(Z.dominant(sample,turf,100).exceptions.length,0,'Do not absorb a small terrain patch across aspect classes');
-console.log('Small patches: thresholds, wind constraint, dominant class, original exception and input immutability passed.');
+console.log('Small patches: no cross-CPS relabeling, terrain constraints and input immutability passed.');
