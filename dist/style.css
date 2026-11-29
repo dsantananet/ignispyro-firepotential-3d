@@ -17,3 +17,5 @@
 
 .origin-methods{display:grid;grid-template-columns:1fr 1fr;gap:8px}.origin-methods button:last-child{grid-column:1/-1}#coordinateForm{padding:12px;margin-top:10px;border:1px solid #cbd6d0;border-radius:10px;background:#edf1eb}#coordinateForm button{width:100%;margin-top:10px}
 #coordinateForm input{display:block;width:100%;min-height:42px;padding:10px 12px;margin:6px 0 14px;border:1px solid #cbd6d0;border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-size:13px;box-sizing:border-box}#coordinateForm input:focus{outline:2px solid #ed812b;outline-offset:2px}
+
+.map-keys{display:grid!important;grid-template-columns:1fr 1fr;gap:6px 9px!important;margin:8px 0!important;font-size:9px!important}.map-keys span{display:flex;align-items:center;gap:5px;white-space:nowrap}.map-keys i{display:inline-block;width:9px;height:9px;flex:0 0 9px;border-radius:50%}.map-keys .key-mtg{background:#ff25b0;border:1px solid white;box-shadow:0 0 0 1px #713457}.map-keys .key-station{background:#2976a1;border:1px solid white}.map-keys .key-water{height:3px;border-radius:0;background:#00a6b2}.map-keys .key-y{background:#f5d742;border:2px solid #073c43}
