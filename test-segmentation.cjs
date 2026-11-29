@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict');
 const s=require('./dist/terrain-segmentation.js');
 const cell=(aspect,slope,incidence,wind_from,mask=5)=>({align:{mask,incidence,wind_from},t:{aspect,slope}});
-assert.equal(s.signature(cell(22,12,0.41,92)),s.signature(cell(24,13,0.43,95)),'nearby cells in the same alignment, aspect, slope, exposure and wind classes dissolve together');
-assert.notEqual(s.signature(cell(22,12,0.41,92)),s.signature(cell(80,12,0.41,92)),'different aspects stay separate');
+assert.equal(s.signature(cell(10,12,0.41,92)),s.signature(cell(15,13,0.43,95)),'nearby cells in the same alignment, aspect, slope, exposure and wind classes dissolve together');
+assert.notEqual(s.signature(cell(22,12,0.41,92)),s.signature(cell(80,12,0.41,92)),'different aspects stay separate');assert.equal(s.signature(cell(359,12,0.41,92)),s.signature(cell(1,12,0.41,92)),'aspect sectors wrap around true north');
 assert.notEqual(s.signature(cell(22,12,0.41,92)),s.signature(cell(22,18,0.41,92)),'different slope bands stay separate');
 assert.notEqual(s.signature(cell(22,12,0.41,92)),s.signature(cell(22,12,0.81,92)),'different solar exposure bands stay separate');
 assert.notEqual(s.signature(cell(22,12,0.41,92)),s.signature(cell(22,12,0.41,182)),'different wind direction sectors stay separate');
