@@ -102,3 +102,5 @@ Persistência: armazenamento local do navegador e exportação GeoJSON; ainda se
 ## 0.8.0 — índice ponderado de terreno
 
 A camada inicial passa a mostrar um índice relativo contínuo de 0 a 100, mantendo a classificação CPS 0–3 disponível em separado. Pesos exploratórios explícitos: vento 35%, declive/alinhamento com a subida 35%, exposição solar direta 30% (a incidência usa a orientação da vertente e a posição solar). O suporte do vento depende da velocidade (0,5–8 m/s) e da direção; o suporte do declive varia entre 5° e 30° e cai com o desalinhamento; a incidência solar é normalizada a 0,7. Os valores são indicadores exploratórios, não probabilidades, ROS, intensidade ou previsão de propagação.\n
+
+Código-fonte ZIP da aplicação: https://github.com/dsantananet/ignispyro-firepotential-3d/archive/refs/heads/main.zip . É o código da aplicação web, não um instalador offline.
