@@ -1,0 +1,17 @@
+/* Deterministic classes for finer CPS terrain polygons. */
+(function(root){
+'use strict';
+function sector(value,width){if(!Number.isFinite(value)||!Number.isFinite(width)||width<=0)throw new Error('Invalid sector input');return Math.floor((((value%360)+360)%360)/width);}
+function signature(c,options={}){
+ const aspectWidth=options.aspectWidth||45,slopeWidth=options.slopeWidth||5,exposureWidth=options.exposureWidth||0.2,windWidth=options.windWidth||45;
+ const mask=c?.align?.mask,slope=c?.t?.slope,aspect=c?.t?.aspect,incidence=c?.align?.incidence,windFrom=c?.align?.wind_from;
+ if(![mask,slope,aspect,incidence,windFrom].every(Number.isFinite))throw new Error('Terrain alignment fields missing');
+ const aspectSector=sector(aspect,aspectWidth),slopeBand=Math.floor(Math.max(0,slope)/slopeWidth),exposureBand=Math.floor(Math.min(0.999999,Math.max(0,incidence))/exposureWidth),windSector=sector(windFrom,windWidth);
+ return [mask,aspectSector,slopeBand,exposureBand,windSector].join(':');
+}
+function classes(c,options={}){
+ const aspectWidth=options.aspectWidth||45,slopeWidth=options.slopeWidth||5,exposureWidth=options.exposureWidth||0.2,windWidth=options.windWidth||45;
+ return {aspect_sector:sector(c.t.aspect,aspectWidth),aspect_sector_width_deg:aspectWidth,slope_band_deg:Math.floor(Math.max(0,c.t.slope)/slopeWidth)*slopeWidth,slope_band_width_deg:slopeWidth,exposure_band:Math.floor(Math.min(0.999999,Math.max(0,c.align.incidence))/exposureWidth),exposure_band_width:exposureWidth,wind_sector:sector(c.align.wind_from,windWidth),wind_sector_width_deg:windWidth};
+}
+const api={sector,signature,classes};root.CPSSegmentation=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+})(typeof globalThis!=='undefined'?globalThis:window);
