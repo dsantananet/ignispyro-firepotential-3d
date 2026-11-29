@@ -1,6 +1,6 @@
 /* General zones: shared alignment components and existing edge adjacency only. */
 (function(root){'use strict';
-function key(p){return [p.minute??0,!!p.wind_ok,!!p.slope_ok,!!p.sun_ok,p.direction_reference||''].join('/');}
+function key(p){return [p.minute??0,!!p.wind_ok,!!p.slope_ok,!!p.sun_ok,p.direction_reference||'',p.aspect_sector??'na',p.slope_band_deg??'na',p.exposure_band??'na',p.wind_sector??'na'].join('/');}
 function aggregate(features,edges,turf){
  const ids=new Map(features.map((f,i)=>[f.properties.id,i])),parent=features.map((_,i)=>i);
  const find=i=>parent[i]===i?i:(parent[i]=find(parent[i]));
@@ -11,8 +11,8 @@ function aggregate(features,edges,turf){
   const first=members[0].properties,id='Z'+(polygons.length+1);
   const merged=members.length===1?{...members[0]}:turf.union(turf.featureCollection(members));
   if(!merged)throw Error('Não foi possível agregar as zonas de alinhamento.');
-  const p={id,cps:Number(first.wind_ok)+Number(first.slope_ok)+Number(first.sun_ok),wind_ok:!!first.wind_ok,slope_ok:!!first.slope_ok,sun_ok:!!first.sun_ok,minute:first.minute,area_ha:turf.area(merged)/10000,source_unit_ids:members.flatMap(f=>f.properties.source_unit_ids||[f.properties.id]),cloud_result:!!first.cloud_result,merge_rule:'same_alignment_components_edge_connected;speed_intensity_not_boundaries'};
-  p.alignment_mask=Number(p.wind_ok)*4+Number(p.slope_ok)*2+Number(p.sun_ok);p.direction_reference=first.direction_reference;
+  const p={id,cps:Number(first.wind_ok)+Number(first.slope_ok)+Number(first.sun_ok),wind_ok:!!first.wind_ok,slope_ok:!!first.slope_ok,sun_ok:!!first.sun_ok,minute:first.minute,area_ha:turf.area(merged)/10000,source_unit_ids:members.flatMap(f=>f.properties.source_unit_ids||[f.properties.id]),cloud_result:!!first.cloud_result,merge_rule:'same_alignment_and_terrain_classes_edge_connected;speed_intensity_not_boundaries'};
+  p.alignment_mask=Number(p.wind_ok)*4+Number(p.slope_ok)*2+Number(p.sun_ok);p.direction_reference=first.direction_reference;for(const name of ['aspect_sector','aspect_sector_width_deg','slope_band_deg','slope_band_width_deg','exposure_band','exposure_band_width','wind_sector','wind_sector_width_deg'])if(first[name]!==undefined)p[name]=first[name];
   // Terrain/solar backgrounds retain area-weighted summary values. Physical
   // speed and intensity are deliberately excluded from polygon attributes.
   for(const name of ['slope','elevation','incidence']){const values=members.filter(f=>Number.isFinite(f.properties[name]));if(values.length){const weights=values.map(f=>turf.area(f));p[name]=values.reduce((a,f,i)=>a+f.properties[name]*weights[i],0)/weights.reduce((a,b)=>a+b,0);}}
@@ -31,7 +31,7 @@ function dominant(z,turf,cellMetres){
  const byId=new Map(z.polygons.map(f=>[f.properties.id,f])),targets=new Map(),exceptions=[];
  const ordered=z.polygons.slice().sort((a,b)=>a.properties.area_ha-b.properties.area_ha);
  for(const f of ordered){const p=f.properties;if(p.area_ha>maxHa+1e-6)continue;
-  const neighbours=z.edges.filter(e=>e.properties.from===p.id||e.properties.to===p.id).map(e=>({edge:e,host:byId.get(e.properties.from===p.id?e.properties.to:e.properties.from)})).filter(n=>n.host&&n.host.properties.area_ha>=10*p.area_ha&&n.host.properties.wind_ok===p.wind_ok&&n.host.properties.direction_reference===p.direction_reference);
+  const neighbours=z.edges.filter(e=>e.properties.from===p.id||e.properties.to===p.id).map(e=>({edge:e,host:byId.get(e.properties.from===p.id?e.properties.to:e.properties.from)})).filter(n=>n.host&&n.host.properties.area_ha>=10*p.area_ha&&n.host.properties.wind_ok===p.wind_ok&&n.host.properties.direction_reference===p.direction_reference&&['aspect_sector','slope_band_deg','exposure_band','wind_sector'].every(k=>(n.host.properties[k]??null)===(p[k]??null)));
   neighbours.sort((a,b)=>b.edge.properties.shared_boundary_m-a.edge.properties.shared_boundary_m);
   if(!neighbours.length)continue;targets.set(p.id,neighbours[0].host.properties.id);
   exceptions.push({...f,properties:{...p,kind:'alignment_exception',reason:'small_patch_in_dominant_cartographic_zone',original_alignment_mask:p.alignment_mask}});
