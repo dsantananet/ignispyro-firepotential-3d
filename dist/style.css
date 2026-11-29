@@ -21,3 +21,5 @@
 .map-keys{display:grid!important;grid-template-columns:1fr 1fr;gap:6px 9px!important;margin:8px 0!important;font-size:9px!important}.map-keys span{display:flex;align-items:center;gap:5px;white-space:nowrap}.map-keys i{display:inline-block;width:9px;height:9px;flex:0 0 9px;border-radius:50%}.map-keys .key-mtg{background:#ff25b0;border:1px solid white;box-shadow:0 0 0 1px #713457}.map-keys .key-station{background:#2976a1;border:1px solid white}.map-keys .key-water{height:3px;border-radius:0;background:#00a6b2}.map-keys .key-y{background:#c62828;border:2px solid #ffffff;box-shadow:0 0 0 1px #842020}.opening-visibility{display:flex!important;align-items:center;gap:7px}.opening-visibility input{accent-color:#c62828}
 
 .key-y-symbol{display:inline-block;color:#c62828;font-weight:900;font-size:18px;line-height:1;text-shadow:0 0 2px #fff,0 0 4px #fff}
+
+.download-source{display:inline-flex;align-items:center;justify-content:center;margin:auto 1rem;padding:.55rem .8rem;border:1px solid #ced6cd;border-radius:.35rem;background:#fff;color:#173d33;text-decoration:none;font-size:.78rem;white-space:nowrap}.download-source:hover{background:#eef3ed}
