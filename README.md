@@ -69,3 +69,10 @@ A faixa tem meia largura inicial igual a uma célula e cresce 12% da distância 
 A seleção reduz números e ligações sobrepostos. Desmarcar o controlo restaura todos os polígonos. O GeoJSON descarrega a mesma seleção e os contactos cujos dois extremos estão presentes, com a origem, o contorno do corredor e metadados da seleção. Os polígonos são completos, não recortados; os valores CPS permanecem intactos. O contorno seleciona uma área de análise, sem transformar vento em perímetro previsto.
 
 Verificação: `node test-corridor.cjs`, restante suite e ensaio no navegador com terreno real e vento manual hipotético: 120→31 polígonos, 247→60 contactos. Estes números descrevem apenas esse ensaio.
+
+
+## Pontos de abertura entre polígonos (0.6.0)
+
+O painel **Aberturas** cria vários pontos por ligação entre polígonos adjacentes. Escolhe a ligação no mapa, regista pontos candidatos, define o sentido da propagação (A→B ou B→A), move/inverte/remove pontos e exporta as anotações no GeoJSON. As setas são desenhadas em coordenadas geográficas com norte verdadeiro; não são vetores de vento nem uma previsão de avanço.
+
+As alterações ficam guardadas no armazenamento local do navegador por resultado e hora. **Não sincronizam com o servidor/QNAP** nesta versão. O produto continua experimental, com `operational=false` e `solver_ready=false`. A bateria automatizada cobre geometrias e sentidos sintéticos; falta validação visual sobre um incêndio observado e não se declara validação operacional.
