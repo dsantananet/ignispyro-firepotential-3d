@@ -97,3 +97,8 @@ A grelha local passa a 100 m (limite de 18 000 células); os grupos contíguos s
 A edição de aberturas usa junções em Y da rede OpenStreetMap consultada através do Overpass. Um ponto tem de coincidir com uma junção Y real a até 60 m da fronteira partilhada; sem rede consultável ou candidato, a edição fica indisponível e nenhum ponto sintético é criado. As setas seguem o rumo de avanço de referência do polígono de origem, em azimute geográfico. Os pontos rosa/vermelhos são deteções MTG FRP, não perímetros de incêndio, e têm legenda. As junções hidrográficas e os pontos de abertura são marcados com um Y vermelho; o controlo **Mostrar/ocultar linhas de água, junções Y e aberturas** alterna a sua visibilidade no mapa.
 
 Persistência: armazenamento local do navegador e exportação GeoJSON; ainda sem gravação/sincronização PostGIS/QNAP. A versão continua experimental (`operational=false`, `solver_ready=false`).
+
+
+## 0.8.0 — índice ponderado de terreno
+
+A camada inicial passa a mostrar um índice relativo contínuo de 0 a 100, mantendo a classificação CPS 0–3 disponível em separado. Pesos exploratórios explícitos: vento 35%, declive/alinhamento com a subida 35%, exposição solar direta 30% (a incidência usa a orientação da vertente e a posição solar). O suporte do vento depende da velocidade (0,5–8 m/s) e da direção; o suporte do declive varia entre 5° e 30° e cai com o desalinhamento; a incidência solar é normalizada a 0,7. Os valores são indicadores exploratórios, não probabilidades, ROS, intensidade ou previsão de propagação.\n
