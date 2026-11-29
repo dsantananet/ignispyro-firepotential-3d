@@ -7,11 +7,12 @@ function signature(c,options={}){
  const mask=c?.align?.mask,slope=c?.t?.slope,aspect=c?.t?.aspect,incidence=c?.align?.incidence,windFrom=c?.align?.wind_from;
  if(![mask,slope,aspect,incidence,windFrom].every(Number.isFinite))throw new Error('Terrain alignment fields missing');
  const aspectSector=sector(aspect,aspectWidth),slopeBand=Math.floor(Math.max(0,slope)/slopeWidth),exposureBand=Math.floor(Math.min(0.999999,Math.max(0,incidence))/exposureWidth),windSector=sector(windFrom,windWidth);
- return [mask,aspectSector,slopeBand,exposureBand,windSector].join(':');
+ const scoreBand=Number.isFinite(c?.align?.alignment_score)?Math.floor(Math.min(99.999,c.align.alignment_score)/10):'legacy';
+ return [mask,aspectSector,slopeBand,exposureBand,windSector,scoreBand].join(':');
 }
 function classes(c,options={}){
  const aspectWidth=options.aspectWidth||45,slopeWidth=options.slopeWidth||5,exposureWidth=options.exposureWidth||0.2,windWidth=options.windWidth||45;
- return {aspect_sector:sector(c.t.aspect,aspectWidth),aspect_sector_width_deg:aspectWidth,slope_band_deg:Math.floor(Math.max(0,c.t.slope)/slopeWidth)*slopeWidth,slope_band_width_deg:slopeWidth,exposure_band:Math.floor(Math.min(0.999999,Math.max(0,c.align.incidence))/exposureWidth),exposure_band_width:exposureWidth,wind_sector:sector(c.align.wind_from,windWidth),wind_sector_width_deg:windWidth};
+ return {aspect_sector:sector(c.t.aspect,aspectWidth),aspect_sector_width_deg:aspectWidth,slope_band_deg:Math.floor(Math.max(0,c.t.slope)/slopeWidth)*slopeWidth,slope_band_width_deg:slopeWidth,exposure_band:Math.floor(Math.min(0.999999,Math.max(0,c.align.incidence))/exposureWidth),exposure_band_width:exposureWidth,wind_sector:sector(c.align.wind_from,windWidth),wind_sector_width_deg:windWidth,alignment_score_band:Number.isFinite(c.align.alignment_score)?Math.floor(Math.min(99.999,c.align.alignment_score)/10):null,alignment_score_band_width:10};
 }
 const api={sector,signature,classes};root.CPSSegmentation=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
