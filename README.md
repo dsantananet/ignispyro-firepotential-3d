@@ -1,6 +1,6 @@
-# IGNISPYRO FirePotential 3D · 0.6.1
+# IGNISPYRO FirePotential 3D · 0.8.0
 
-Aplicação autónoma para **alinhamentos de vento, declive e exposição solar potencial**, com relevo 3D, polígonos numerados e ligações geométricas. O simulador é um consumidor futuro separado. Não calcula vegetação, humidade, ROS, perímetros futuros ou probabilidade de arder.
+Aplicação autónoma para **alinhamentos de vento, declive e exposição solar potencial**, com relevo 3D, índice ponderado, camadas de declive/vertente/exposição e ligações cartográficas filtradas. O simulador é um consumidor futuro separado. Não calcula vegetação, humidade, ROS, perímetros futuros ou probabilidade de arder.
 
 - Portal protegido: https://100.83.124.1:8181/firepotential/ (rede NAS/Tailscale, conta IGNISPYRO autorizada).
 - Entrada própria na Platform: https://100.83.124.1:8181/area/platform . Cartão independente do simulador.
@@ -73,7 +73,7 @@ Verificação: `node test-corridor.cjs`, restante suite e ensaio no navegador co
 
 ## Pontos de abertura entre polígonos (0.6.1)
 
-O painel **Aberturas** cria vários pontos por ligação entre polígonos adjacentes. Escolhe a ligação no mapa, regista pontos candidatos, define o sentido da propagação (A→B ou B→A), move/inverte/remove pontos e exporta as anotações no GeoJSON. As setas são desenhadas em coordenadas geográficas com norte verdadeiro; não são vetores de vento nem uma previsão de avanço.
+O painel **Aberturas** cria vários pontos por ligação entre polígonos adjacentes. Escolhe a ligação no mapa, regista pontos candidatos, define o sentido da propagação (A→B ou B→A), move/inverte/remove pontos e exporta as anotações no GeoJSON. Os Y hidrográficos são símbolos vermelhos rodados pelo rumo do vento local mais próximo. As setas das aberturas editadas seguem o rumo geográfico do polígono de origem; quando esse rumo segue o vento, a seta acompanha o vento. Não são uma previsão de avanço.
 
 As alterações ficam guardadas no armazenamento local do navegador por resultado e hora. **Não sincronizam com o servidor/QNAP** nesta versão. O produto continua experimental, com `operational=false` e `solver_ready=false`. A bateria automatizada cobre geometrias e sentidos sintéticos; falta validação visual sobre um incêndio observado e não se declara validação operacional.
 
@@ -92,7 +92,7 @@ Fontes que exigem entrada ou dados explícitos pedem agora confirmação pelo bo
 
 ## 0.7.0 — aberturas hidrográficas e resolução de vertentes
 
-A grelha local passa a 100 m (limite de 18 000 células); os grupos contíguos são separados pelo alinhamento CPS, setor de aspeto de 45°, bandas de declive de 5°, incidência solar em bandas de 0,2 e setores de vento de 45°. A generalização de pequenas manchas só agrega células com as mesmas classes de terreno. O raster de relevo mantém a sua resolução própria e o resultado continua exploratório.
+A grelha local passa a 100 m (limite de 18 000 células); os grupos contíguos são separados pelo alinhamento CPS e por classes cartográficas mais legíveis: vertente em setores de 90°, declive em bandas de 10°, incidência solar em bandas de 0,3, vento em setores de 90° e índice ponderado em bandas de 20 pontos. A generalização de pequenas manchas só agrega células com as mesmas classes de terreno. O raster de relevo mantém a sua resolução própria e o resultado continua exploratório.
 
 A edição de aberturas usa junções em Y da rede OpenStreetMap consultada através do Overpass. Um ponto tem de coincidir com uma junção Y real a até 60 m da fronteira partilhada; sem rede consultável ou candidato, a edição fica indisponível e nenhum ponto sintético é criado. As setas seguem o rumo de avanço de referência do polígono de origem, em azimute geográfico. Os pontos rosa/vermelhos são deteções MTG FRP, não perímetros de incêndio, e têm legenda. As junções hidrográficas e os pontos de abertura são marcados com um Y vermelho; o controlo **Mostrar/ocultar linhas de água, junções Y e aberturas** alterna a sua visibilidade no mapa.
 
