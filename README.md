@@ -88,3 +88,12 @@ As alterações ficam guardadas no armazenamento local do navegador por resultad
 - **Vento do simulador** só está disponível quando lançado a partir de um cenário e para a hora desse cenário.
 
 Fontes que exigem entrada ou dados explícitos pedem agora confirmação pelo botão **Gerar polígonos**; falhas de disponibilidade não são substituídas por dados inventados.
+
+
+## 0.7.0 — aberturas hidrográficas e resolução de vertentes
+
+A grelha local passa a 100 m (limite de 18 000 células); os grupos contíguos são separados pelo alinhamento CPS, setor de aspeto de 45°, bandas de declive de 5°, incidência solar em bandas de 0,2 e setores de vento de 45°. A generalização de pequenas manchas só agrega células com as mesmas classes de terreno. O raster de relevo mantém a sua resolução própria e o resultado continua exploratório.
+
+A edição de aberturas usa junções em Y da rede OpenStreetMap consultada através do Overpass. Um ponto tem de coincidir com uma junção Y real a até 120 m da fronteira partilhada; sem rede consultável ou candidato, a edição fica indisponível e nenhum ponto sintético é criado. As setas seguem o rumo de avanço de referência do polígono de origem, em azimute geográfico. Os pontos rosa/vermelhos são deteções MTG FRP, não perímetros de incêndio, e têm legenda.
+
+Persistência: armazenamento local do navegador e exportação GeoJSON; ainda sem gravação/sincronização PostGIS/QNAP. A versão continua experimental (`operational=false`, `solver_ready=false`).
