@@ -104,3 +104,18 @@ Persistência: armazenamento local do navegador e exportação GeoJSON; ainda se
 A camada inicial passa a mostrar um índice relativo contínuo de 0 a 100, mantendo a classificação CPS 0–3 disponível em separado. Pesos exploratórios explícitos: vento 35%, declive/alinhamento com a subida 35%, exposição solar direta 30% (a incidência usa a orientação da vertente e a posição solar). O suporte do vento depende da velocidade (0,5–8 m/s) e da direção; o suporte do declive varia entre 5° e 30° e cai com o desalinhamento; a incidência solar é normalizada a 0,7. Os valores são indicadores exploratórios, não probabilidades, ROS, intensidade ou previsão de propagação.\n
 
 Código-fonte ZIP da aplicação: https://github.com/dsantananet/ignispyro-firepotential-3d/archive/refs/heads/main.zip . É o código da aplicação web, não um instalador offline.
+
+
+## 0.8.1 — referência de avanço e leitura CPS
+
+A classificação cloud agora usa a direção pedida no cenário para calcular os três fatores e para a apresentar. Metadados divergentes ficam registados; quando faltam, o modo inicial da interface (vento local) é usado em vez da referência radial implícita. O detalhe do polígono expõe rumo testado, desvio ao vento e desvio à linha de maior declive. Assim, um CPS 2/3 pode ser auditado pelos três indicadores individuais: vento, subida e incidência solar favorável.
+
+A exposição solar é horária e depende da posição solar e do aspeto/declive da vertente. É um indicador instantâneo, não mede diretamente temperatura ou humidade do combustível, sombra topográfica nem pré-aquecimento acumulado. A figura da evolução diária de inflamabilidade é uma hipótese conceptual útil para orientar a evolução do modelo, mas não deve ser convertida numa regra quantitativa sem dados locais de combustível e validação.
+
+### Evolução para modelo híbrido e aprendizagem automática
+
+Manter separados: (1) alinhamento CPS interpretável; (2) perigo/condição do combustível; (3) probabilidade de passagem nas ligações; e (4) comportamento/propagação física. Primeiro, avaliar um modelo tabular simples com observações reais e covariáveis de terreno, combustível e meteorologia. Séries recorrentes ou CNN/U-Net só se justificam quando existir volume e resolução espacial/temporal suficientes de perímetros observados.
+
+Dados sintéticos podem servir para testes de sensibilidade ou pré-treino, mas não validam desempenho. Não treinar e avaliar uma RNA contra rótulos CPS produzidos pelas mesmas regras: isso apenas reproduziria a regra. A avaliação deve separar incêndios e períodos entre treino e teste, usar perímetros observados e reportar erro espacial, avanço/área e incerteza. Comprimento de chama e sugestão de táticas exigem variáveis e validação próprias; não decorrem apenas de vento, declive e exposição.
+
+Referências para enquadramento: [Guia de metodologia de polígonos de potencial de fogo dos Bombers](https://interior.gencat.cat/web/.content/home/030_arees_dactuacio/bombers/foc_forestal/publicacions_tecniques_i_normativa/guies_tecniques/operacions_i_maniobres/Guia_metodologia_poligonos_de_potencial_de_fuego_Bombers_CAST.pdf), [FIREfficient Wildfire Analyst](https://firefficient.ctfc.cat/wp-content/uploads/2014/02/WILDFIRE-analyst-course_v2.pdf), [WorldWindEarth WMT](https://github.com/WorldWindEarth/wildfire), [Emxsys Wildfire Management Tool](https://github.com/emxsys/wildfire-management-tool), [Mesogeos](https://github.com/Orion-AI-Lab/mesogeos). Estes são referências de método/ferramenta/dados, não evidência de validação operacional do FirePotential.
