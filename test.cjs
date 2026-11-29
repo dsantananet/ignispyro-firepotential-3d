@@ -6,6 +6,11 @@ const wind=C.uniform(270,36);assert(Math.abs(wind.u-10)<1e-8&&Math.abs(wind.v)<1
 assert.equal(C.directionReference({request:{travel_mode:'wind'}}).mode,'wind','Cloud result without direction metadata preserves requested wind direction');
 assert.equal(C.directionReference({request:{travel_mode:'wind'},direction_reference_mode:'radial'}).mode,'wind','Request takes precedence over stale result metadata');
 assert.equal(C.directionReference({}).source,'safe_default_wind','Missing mode uses declared interface default');
+const weakWind=C.uniform(270,.72),weakWindNight=C.classify({slope:30,aspect:270,uphill:90},{alt:-5,az:270},90,weakWind);
+assert(weakWindNight.wind_ok&&weakWindNight.slope_ok&&!weakWindNight.sun_ok,'A usable low-speed aligned vector and uphill force count as two binary CPS factors');
+assert.equal(weakWindNight.cps,2,'Wind direction remains a CPS factor below the separate 0.5 m/s weighted-support threshold');
+assert.equal(weakWindNight.wind_support,0,'Very weak wind retains zero weighted intensity support');
+assert.equal(C.classify({slope:30,aspect:270,uphill:90},{alt:-5,az:270},90,{u:0,v:0}).wind_ok,false,'A zero vector has no usable direction');
 const t=C.terrain(120,100,110,110,60);assert.equal(t.uphill,90);assert.equal(t.aspect,270);assert(t.slope>9);
 const westFacing={slope:30,aspect:270,uphill:90},sun={alt:30,az:270};
 assert.equal(C.classify(westFacing,sun,90,wind).cps,3,'Wind east + uphill east + west-facing sun gives 3/3');
