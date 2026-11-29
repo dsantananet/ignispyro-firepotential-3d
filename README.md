@@ -106,6 +106,10 @@ A camada inicial passa a mostrar um índice relativo contínuo de 0 a 100, mante
 Código-fonte ZIP da aplicação: https://github.com/dsantananet/ignispyro-firepotential-3d/archive/refs/heads/main.zip . É o código da aplicação web, não um instalador offline.
 
 
+## 0.8.2 — classificação CPS cloud usada na agregação
+
+Corrigida a sequência cloud: a amostragem DEM/vento recalcula agora os fatores CPS na geometria analítica, que é a entrada da agregação de zonas. Os valores recalculados são copiados para a geometria de visualização antes de agregar. Isto evita que a vista mostre propriedades antigas do resultado remoto (por exemplo 1/3) quando a reclassificação local indica dois fatores (2/3). Foi acrescentado um teste de regressão para esta passagem. Continua por confirmar com o polígono real do utilizador no mapa.
+
 ## 0.8.1 — referência de avanço e leitura CPS
 
 A classificação cloud agora usa a direção pedida no cenário para calcular os três fatores e para a apresentar. Metadados divergentes ficam registados; quando faltam, o modo inicial da interface (vento local) é usado em vez da referência radial implícita. O detalhe do polígono expõe rumo testado, desvio ao vento e desvio à linha de maior declive. Assim, um CPS 2/3 pode ser auditado pelos três indicadores individuais: vento, subida e incidência solar favorável.

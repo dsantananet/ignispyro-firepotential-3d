@@ -1,6 +1,7 @@
 /* General zones: shared alignment components and existing edge adjacency only. */
 (function(root){'use strict';
 function key(p){return [p.minute??0,!!p.wind_ok,!!p.slope_ok,!!p.sun_ok,p.direction_reference||'',p.aspect_sector??'na',p.slope_band_deg??'na',p.exposure_band??'na',p.wind_sector??'na',p.alignment_score_band??'na'].join('/');}
+function syncEnrichedProperties(analytical,display){const byId=new Map(analytical.map(f=>[f.properties.id,f.properties]));for(const f of display){const source=byId.get(f.properties.id);if(source)Object.assign(f.properties,source);}return display;}
 function aggregate(features,edges,turf){
  const ids=new Map(features.map((f,i)=>[f.properties.id,i])),parent=features.map((_,i)=>i);
  const find=i=>parent[i]===i?i:(parent[i]=find(parent[i]));
@@ -42,5 +43,5 @@ function dominant(z,turf,cellMetres){
  for(const f of result.polygons){const exc=exceptions.filter(e=>e.properties.source_unit_ids.some(id=>f.properties.source_unit_ids.includes(id)));if(exc.length){f.properties.mixed_alignment=true;f.properties.exception_area_ha=exc.reduce((a,e)=>a+e.properties.area_ha,0);f.properties.exception_count=exc.length;}}
  return {...result,exceptions,exact_zone_count:z.polygons.length,cartographic_generalisation:{max_patch_cells:2,max_patch_ha:maxHa,max_patch_host_fraction:.1,all_three_cps_components_preserved:true,merge_across_cps_classes:false,original_classes_preserved_in_exceptions:true}};
 }
-const api={aggregate,dominant,key};root.CPSZones=api;if(typeof module!=='undefined')module.exports=api;
+const api={aggregate,dominant,key,syncEnrichedProperties};root.CPSZones=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
