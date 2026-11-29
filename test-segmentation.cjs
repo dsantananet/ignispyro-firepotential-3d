@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+const s=require('./dist/terrain-segmentation.js');
+const cell=(aspect,slope,incidence,wind_from,mask=5)=>({align:{mask,incidence,wind_from},t:{aspect,slope}});
+assert.equal(s.signature(cell(22,12,0.41,92)),s.signature(cell(24,13,0.43,95)),'nearby cells in the same alignment, aspect, slope, exposure and wind classes dissolve together');
+assert.notEqual(s.signature(cell(22,12,0.41,92)),s.signature(cell(80,12,0.41,92)),'different aspects stay separate');
+assert.notEqual(s.signature(cell(22,12,0.41,92)),s.signature(cell(22,18,0.41,92)),'different slope bands stay separate');
+assert.notEqual(s.signature(cell(22,12,0.41,92)),s.signature(cell(22,12,0.81,92)),'different solar exposure bands stay separate');
+assert.notEqual(s.signature(cell(22,12,0.41,92)),s.signature(cell(22,12,0.41,182)),'different wind direction sectors stay separate');
+const c=s.classes(cell(22,12,0.41,92));assert.equal(c.aspect_sector_width_deg,45);assert.equal(c.slope_band_deg,10);
+console.log('Terrain segmentation: aspect, slope, solar exposure and wind classes passed.');
