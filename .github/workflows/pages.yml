@@ -7,6 +7,7 @@ on:
     - cron: '7,17,27,37,47,57 * * * *'
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -23,15 +24,30 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node test.cjs && node test-topology.cjs && node test-weather.cjs && node test-data.cjs && node test-ninja.cjs && node test-global.cjs && node test-corridor.cjs && node test-zones.cjs && node test-openings.cjs && node --check dist/app.js && node --check dist/opening-geometry.js && node --check dist/openings.js
+      - run: node test-zones.cjs && node test-corridor.cjs && node test.cjs && node test-topology.cjs && node test-weather.cjs && node test-data.cjs && node test-ninja.cjs && node test-global.cjs && node test-openings.cjs && node --check dist/app.js && node --check dist/zones.js && node --check dist/opening-geometry.js && node --check dist/openings.js
       - run: python -m unittest discover -s engine -p test_global_extent.py
       - run: node tools/update-public-stations.cjs
       - run: node tools/update-mtg-snapshot.cjs
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: dist
+      - name: Wait for uploaded Pages artifact to become visible
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        shell: bash
+        run: |
+          for attempt in {1..20}; do
+            count=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/artifacts" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length')
+            # REST visibility can precede the artifact service used by deploy-pages.
+            if [ "$count" -gt 0 ]; then sleep 15; exit 0; fi
+            sleep 2
+          done
+          echo "Uploaded github-pages artifact is still unavailable in the Actions API."
+          exit 1
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5.0.1
 
