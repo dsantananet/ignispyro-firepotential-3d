@@ -27,7 +27,8 @@
     "100m_terrain_classes_aspect_slope_solar_exposure",
     "opening_annotations_browser_local_storage",
     "weighted_terrain_alignment_index_0_100",
-    "terrain_aspect_slope_and_solar_exposure_weighted_score"
+    "terrain_aspect_slope_and_solar_exposure_weighted_score",
+    "weighted_terrain_alignment_index_0_100"
   ],
   "operational": false,
   "solver_ready": false,
@@ -57,5 +58,8 @@
     },
     "terrain_sampling": "100m local grid; aspect/slope/solar classes preserved",
     "experimental": true
-  }
+  },
+  "download_url": "https://github.com/dsantananet/ignispyro-firepotential-3d/archive/refs/heads/main.zip",
+  "download_format": "source_zip",
+  "download_note": "Código-fonte da aplicação web; não é um instalador offline."
 }
