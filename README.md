@@ -1,4 +1,4 @@
-# IGNISPYRO FirePotential 3D · 0.5
+# IGNISPYRO FirePotential 3D · 0.6.1
 
 Aplicação autónoma para **alinhamentos de vento, declive e exposição solar potencial**, com relevo 3D, polígonos numerados e ligações geométricas. O simulador é um consumidor futuro separado. Não calcula vegetação, humidade, ROS, perímetros futuros ou probabilidade de arder.
 
@@ -71,8 +71,20 @@ A seleção reduz números e ligações sobrepostos. Desmarcar o controlo restau
 Verificação: `node test-corridor.cjs`, restante suite e ensaio no navegador com terreno real e vento manual hipotético: 120→31 polígonos, 247→60 contactos. Estes números descrevem apenas esse ensaio.
 
 
-## Pontos de abertura entre polígonos (0.6.0)
+## Pontos de abertura entre polígonos (0.6.1)
 
 O painel **Aberturas** cria vários pontos por ligação entre polígonos adjacentes. Escolhe a ligação no mapa, regista pontos candidatos, define o sentido da propagação (A→B ou B→A), move/inverte/remove pontos e exporta as anotações no GeoJSON. As setas são desenhadas em coordenadas geográficas com norte verdadeiro; não são vetores de vento nem uma previsão de avanço.
 
 As alterações ficam guardadas no armazenamento local do navegador por resultado e hora. **Não sincronizam com o servidor/QNAP** nesta versão. O produto continua experimental, com `operational=false` e `solver_ready=false`. A bateria automatizada cobre geometrias e sentidos sintéticos; falta validação visual sobre um incêndio observado e não se declara validação operacional.
+
+
+## Fontes de vento: requisitos por modo
+
+- **WindNinja automático** só executa no portal IGNISPYRO autenticado; o visualizador público encaminha o utilizador para o motor web.
+- **Previsão horária ECMWF IFS** requer ligação à Internet e hora dentro do horizonte disponibilizado pelo Open-Meteo.
+- **Observações IPMA/Aldeia** requerem uma estação e observação válida na hora escolhida; são aplicadas uniformemente, sem correção pelo relevo.
+- **Cenário uniforme manual** usa direção e velocidade indicadas pelo utilizador.
+- **Campo local WindNinja** requer importar GeoJSON de vetores que cubra a zona, com vetores até 1 km.
+- **Vento do simulador** só está disponível quando lançado a partir de um cenário e para a hora desse cenário.
+
+Fontes que exigem entrada ou dados explícitos pedem agora confirmação pelo botão **Gerar polígonos**; falhas de disponibilidade não são substituídas por dados inventados.

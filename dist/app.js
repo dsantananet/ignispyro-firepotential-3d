@@ -57,7 +57,19 @@ function renderStations(){
  if(ready&&map.getSource('stations'))map.getSource('stations').setData(fc(sorted.map(s=>turf.point(s.coordinates,{id:s.id,has_data:s.rows.length>0,aldeia:s.id.startsWith('aldeia:')}))));
 }
 function stationWind(){const station=stationList.find(s=>s.id===$('stationChoice').value),row=CPSStations.atTime(station,currentDate());return {...row,...CPS.uniform(row.from,row.speed)};}
-function windControls(){const manual=$('windMode').value==='manual';$('direction').disabled=!manual;$('speed').disabled=!manual;$('stationBox').hidden=$('windMode').value!=='station';}
+function windControls(){
+ const type=$('windMode').value,manual=type==='manual',hint=$('windModeHint');
+ $('direction').disabled=!manual;$('speed').disabled=!manual;$('stationBox').hidden=type!=='station';
+ const notes={
+  ninja:CPSNinja.onNAS?'WindNinja automático executa no portal autenticado. Configure origem e hora; depois clique em Gerar polígonos.':'WindNinja automático exige o portal IGNISPYRO autenticado; não executa no visualizador público.',
+  hourly:'Previsão ECMWF IFS via Open-Meteo. Requer ligação à Internet e uma hora dentro do horizonte disponível.',
+  station:'Escolha uma estação IPMA/Aldeia com vento válido. A observação é aplicada uniformemente; não é corrigida pelo relevo.',
+  manual:'Cenário uniforme: indique direção e velocidade. Esta opção não usa observações nem calcula WindNinja.',
+  field:windPoints?'Campo local carregado. O campo tem de cobrir a área; os vetores são usados até 1 km.':'Importe primeiro um GeoJSON de vetores WindNinja no campo abaixo; sem ficheiro esta opção não pode calcular.',
+  scenario:scenarioWind?'Vento recebido do simulador, válido apenas para a hora de origem.':'Esta opção só fica disponível quando a aplicação é aberta a partir de um cenário do simulador.'
+ };
+ if(hint)hint.textContent=notes[type]||'Selecione uma fonte de vento.';
+}
 async function loadMTG(){try{const r=await fetch('data/mtg.geojson',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Sem alimentação MTG ligada.');mtgCollection=CPSMTG.normalize(await r.json());mtgAvailable=true;updateMTG();}catch{$('mtgInfo').textContent='MTG: alimentação automática não confirmada. Pode importar deteções GeoJSON com hora e origem verificáveis.';}}
 async function loadMTGWMS(){try{const r=await fetch('data/mtg-frame.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();const meta=await r.json();if(!Number.isFinite(Date.parse(meta.frame))||!Array.isArray(meta.coordinates)||meta.coordinates.length!==4)throw Error();mtgWMS=meta;updateMTGWMS();}catch{$('mtgWMSInfo').textContent='Imagem MTG oficial indisponível nesta ligação. As deteções importadas continuam separadas.';}}
 function updateMTGWMS(){if(!ready||!mtgWMS)return;const selected=currentDate().getTime(),time=Date.parse(mtgWMS.frame);if(map.getLayer('mtg-wms-layer'))map.removeLayer('mtg-wms-layer');if(map.getSource('mtg-wms'))map.removeSource('mtg-wms');mtgFrame=null;
@@ -98,7 +110,7 @@ function renderCloud(data,captured,epochIndex=0){
  const display=(data.display_polygons?.features||raw).filter(f=>+(f.properties.minute??0)===epoch).map(convert);for(const f of display)f.properties.adjacent=byId.get(f.properties.id)?.properties.adjacent||[];
  const nodes=display.map(f=>{const n=turf.pointOnFeature(f);n.properties={...f.properties};return n;}),sample=field.features.filter((f,i)=>i%Math.max(1,Math.ceil(field.features.length/450))===0).map(f=>({center:f.geometry.coordinates,wind:f.properties}));
  const prop=fc([]);
- result={polys:fc(polys),displayPolys:fc(display),nodes:fc(nodes),edges:fc(edges),wind:windSymbols(sample),prop,metadata:{...data.metadata,schema_version:'firepotential/1.0',version:'0.6.0',experimental:true,operational:false,origin:captured,valid_time:field.valid_time,created_at:new Date().toISOString(),wind:windMeta,cloud_job_id:data.job_id,solver_ready:false}};
+ result={polys:fc(polys),displayPolys:fc(display),nodes:fc(nodes),edges:fc(edges),wind:windSymbols(sample),prop,metadata:{...data.metadata,schema_version:'firepotential/1.0',version:'0.6.1',experimental:true,operational:false,origin:captured,valid_time:field.valid_time,created_at:new Date().toISOString(),wind:windMeta,cloud_job_id:data.job_id,solver_ready:false}};
  generalizeResult();
  for(const id of ['polys','nodes','edges','wind','prop'])map.getSource(id).setData(id==='polys'?result.displayPolys:result[id]);
  if(!map.getSource('cloud-perimeter')){map.addSource('cloud-perimeter',{type:'geojson',data:fc([])});map.addLayer({id:'cloud-perimeter-line',type:'line',source:'cloud-perimeter',paint:{'line-color':'#8b2458','line-width':3.5}});}
@@ -109,7 +121,12 @@ function renderCloud(data,captured,epochIndex=0){
  prepareCorridor(field.features.map(f=>({coordinates:f.geometry.coordinates,...f.properties})),(data.propagation?.features||[]).filter(f=>f.properties?.minutes<=(epochIndex+1)*60));applyCorridor();setMode('inspect');status(`Resultados calculados no GitHub e guardados na base de dados. Sentido: ${$('travelMode').value==='wind'?'setas do vento local, atualizado em cada hora':$('travelMode').value==='fixed'?'azimute fixo do analista':'exterior da origem (referência radial explícita)'}. Alinhamentos de vento, declive e Sol; sem vegetação ou propagação física.`);
 }
 async function generate(){
- if(busy||!ready)return;if(!origin){status('Insira coordenadas, marque um ponto ou desenhe um polígono antes de gerar.');return;}if(vertices.length){status('Conclua ou cancele o desenho antes de gerar.');return;}if($('windMode').value==='manual'&&(!Number.isFinite(+$('direction').value)||+$('direction').value<0||+$('direction').value>=360||!$('direction').value||!$('speed').value||+$('speed').value<0||+$('speed').value>500)||!$('day').value){status('Verifique direção (0–359°), velocidade (0–500 km/h) e data.');return;}
+ if(busy||!ready)return;if(!origin){status('Insira coordenadas, marque um ponto ou desenhe um polígono antes de gerar.');return;}if(vertices.length){status('Conclua ou cancele o desenho antes de gerar.');return;}const source=$('windMode').value;
+ if(source==='ninja'&&!CPSNinja.onNAS){status('WindNinja automático só executa no portal IGNISPYRO autenticado. Abra esta zona no motor web.');return;}
+ if(source==='field'&&!windPoints){status('Importe primeiro um GeoJSON de vetores WindNinja no campo abaixo.');return;}
+ if(source==='scenario'&&(!scenarioWind||Date.parse(scenarioWind.time)!==currentDate().getTime())){status('O vento do cenário só é válido na hora de origem; escolha outra fonte para mudar a hora.');return;}
+ if(source==='station'){try{await ensureStations();const selected=stationList.find(s=>s.id===$('stationChoice').value);if(!selected){status('Escolha uma estação IPMA/Aldeia.');return;}const row=CPSStations.atTime(selected,currentDate());if(!row){status('A estação selecionada não tem observação de vento válida nesta hora.');return;}}catch(e){status(e.message);return;}}
+ if($('windMode').value==='manual'&&(!Number.isFinite(+$('direction').value)||+$('direction').value<0||+$('direction').value>=360||!$('direction').value||!$('speed').value||+$('speed').value<0||+$('speed').value>500)||!$('day').value){status('Verifique direção (0–359°), velocidade (0–500 km/h) e data.');return;}
  if($('travelMode').value==='fixed'&&(!$('travelBearing').value||!Number.isFinite(+$('travelBearing').value)||+$('travelBearing').value<0||+$('travelBearing').value>=360)){status('Indique um azimute de avanço entre 0° e 359°.');return;}
  busy=true;$('generate').disabled=true;invalidate();const run=revision;const captured=JSON.parse(JSON.stringify(origin));const radius=+$('radius').value,center=turf.centroid(captured).geometry.coordinates,sun=showSolar(),spacing=radius*1000/10;
  try{
@@ -192,7 +209,14 @@ $('coordinateForm').onsubmit=e=>{e.preventDefault();const latText=$('originLat')
 $('openLocal').onclick=()=>{if(!origin){status('Defina primeiro a origem.');return;}const url=new URL('https://100.83.124.1:8181/firepotential/'),p=turf.centroid(origin).geometry.coordinates;for(const [k,v] of Object.entries({lon:p[0],lat:p[1],time:currentDate().toISOString(),radius:$('radius').value,wind:'ninja'}))url.searchParams.set(k,v);if(origin.geometry.type==='Polygon')url.searchParams.set('geometry',JSON.stringify(origin.geometry));window.open(url,'_blank','noopener');};
 
 $('generate').onclick=generate;$('radius').oninput=()=>{$('radiusValue').textContent=`${$('radius').value} km`;invalidate('Raio alterado. Gere novamente.');};
-let timer;function changed(){if(!origin){showSolar();status('Defina a origem por coordenadas, ponto ou polígono.');return;}invalidate('Cenário alterado. A atualizar alinhamentos…');showSolar();updateMTG();updateMTGWMS();clearTimeout(timer);if(CPSNinja.onNAS&&$('windMode').value==='ninja'){status('Cenário alterado. Clique em Gerar polígonos para calcular no GitHub.');return;}timer=setTimeout(generate,450);}
+let timer;function changed(){
+ if(!origin){showSolar();status('Defina a origem por coordenadas, ponto ou polígono.');return;}
+ const type=$('windMode').value;windControls();showSolar();updateMTG();updateMTGWMS();clearTimeout(timer);
+ if(type==='ninja'){status(CPSNinja.onNAS?'WindNinja pronto. Clique em Gerar polígonos para executar no GitHub.':'WindNinja automático só executa no portal autenticado. Use “Abrir esta zona no motor web”.');return;}
+ if(type==='field'&&!windPoints){status('Campo local selecionado: importe um GeoJSON de vetores WindNinja e depois clique em Gerar polígonos.');return;}
+ if(type==='field'||type==='station'||type==='scenario'){status('Fonte selecionada. Confirme/importa os dados necessários e clique em Gerar polígonos.');return;}
+ invalidate('Cenário alterado. A atualizar alinhamentos.');timer=setTimeout(generate,450);
+}
 for(const id of ['hour','day','direction','speed','travelBearing','cloudHours'])$(id).addEventListener('input',()=>{if(id==='hour'||id==='day')exactLaunchTime=null;changed();});
 $('travelMode').onchange=()=>{$('travelBearing').disabled=$('travelMode').value!=='fixed';changed();};
 $('layer').onchange=applyLayer;$('tilt').onclick=()=>{const flat=map.getPitch()<10;map.easeTo({pitch:flat?60:0,bearing:flat?-28:0});$('tilt').textContent=flat?'Vista 2D':'Vista 3D';};
