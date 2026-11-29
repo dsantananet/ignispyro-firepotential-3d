@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const g=require('./dist/opening-geometry.js');
-const near=(a,b,t=0.02)=>assert.ok(Math.abs(a-b)<t,String(a)+' ? '+String(b));
+const near=(a,b,t=0.02)=>assert.ok(Math.abs(a-b)<t,String(a)+' ≉ '+String(b));
 near(g.initialBearing([0,0],[0,1]),0);
 near(g.initialBearing([0,0],[1,0]),90);
 near(g.initialBearing([0,0],[0,-1]),180);
@@ -28,5 +28,4 @@ assert.equal(p2.properties.selected,true);
 assert.equal(p1.properties.bearing_reference,'geographic_true_north_initial_bearing');
 assert.equal(g.parseSaved(JSON.stringify(two)).length,2,'saved records survive parsing');
 assert.equal(g.parseSaved('[{"id":"bad","coordinates":[999,0]}]').length,0,'invalid saved coordinates are rejected');
-console.log('Opening geometry: geodesia, pontos m�ltiplos por liga��o, revers�o, setas e reabertura de dados guardados passaram.');
-
+console.log('Opening geometry: geodesia, pontos múltiplos por ligação, reversão, setas e reabertura de dados guardados passaram.');
