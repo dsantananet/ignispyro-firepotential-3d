@@ -11,5 +11,11 @@ assert.equal(C.classify(westFacing,{alt:-5,az:270},90,wind).cps,2,'Night removes
 const morning=C.classify({slope:50,aspect:90,uphill:270},{alt:15,az:90},90,wind);
 const evening=C.classify({slope:50,aspect:90,uphill:270},{alt:15,az:270},90,wind);
 assert(morning.incidence>evening.incidence,'East-facing aspect must respond to solar azimuth');
+assert(morning.alignment_score>evening.alignment_score,'solar exposure/aspect must change weighted polygon value');
+assert(morning.solar_support>evening.solar_support,'slope and aspect/solar components are explicit');
+assert(morning.alignment_score>=0&&morning.alignment_score<=100,'weighted index stays within 0–100');
+assert(Math.abs(morning.alignment_score-C.weightedAlignmentScore(morning.wind_support,morning.slope_support,morning.solar_support))<1e-9,'weighted score uses the documented factors');
+const mild=C.classify({slope:10,aspect:270,uphill:90},sun,90,wind),steep=C.classify({slope:30,aspect:270,uphill:90},sun,90,wind);assert(steep.slope_support>mild.slope_support,'steeper aligned slopes contribute more');
 assert.equal(C.classify({slope:0,aspect:0,uphill:0},{alt:-10,az:0},90,{u:0,v:0}).cps,0);
 console.log('9 verificações científicas exploratórias passaram. Não constitui validação operacional.');
+
