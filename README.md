@@ -29,7 +29,7 @@ Cobertura internacional depende do MDT e da previsão. O motor escolhe UTM por z
 
 WindNinja usa rugosidade fixa de terreno aberto, uma hipótese aerodinâmica, não um mapa de vegetação. MDT Terrarium/Mapzen-AWS reprojetado a 100 m e buffer 25%; o produto cartográfico usa a resolução de análise declarada. Campos do buffer exterior não são entregues como se estivessem dentro da área escolhida. O vento a 10 m acima da cobertura não tem equivalência a 10 m AGL validada localmente. Os modelos térmico diurno e de estabilidade estão desligados.
 
-Exposição solar é **incidência geométrica potencial**, aproximação parcial ao pré-aquecimento CPS. Não há temperatura de combustível medida, memória térmica calibrada, sombra montanhosa ou nuvens assimiladas. Limiares 0.5 m/s, 60°, 5° e 0.35 são hipóteses do protótipo, não regras numéricas universais de Campbell. CPS requer confronto com assinaturas observadas para uso operacional.
+Exposição solar é **incidência geométrica potencial**, aproximação parcial ao pré-aquecimento CPS. Não há temperatura de combustível medida, memória térmica calibrada, sombra montanhosa ou nuvens assimiladas. Limiares 0.05 m/s (vetor binário), 0.5 m/s (suporte ponderado), 60°, 5° e 0.35 são hipóteses do protótipo, não regras numéricas universais de Campbell. CPS requer confronto com assinaturas observadas para uso operacional.
 
 ## Integração futura na Platform e no simulador
 
@@ -105,6 +105,10 @@ A camada inicial passa a mostrar um índice relativo contínuo de 0 a 100, mante
 
 Código-fonte ZIP da aplicação: https://github.com/dsantananet/ignispyro-firepotential-3d/archive/refs/heads/main.zip . É o código da aplicação web, não um instalador offline.
 
+
+## 0.8.3 — vento fraco e diagnóstico de zonas
+
+O vento conta como fator binário quando existe vetor utilizável (>=0,05 m/s) alinhado até 60°. O índice ponderado mantém o suporte de intensidade a partir de 0,5 m/s; assim, vento fraco pode contar como direção no CPS sem receber suporte ponderado significativo. Vetor nulo não tem direção válida. As zonas agregadas preservam velocidade média e intervalos angulares, e o popup explica ambos os limiares. São limiares exploratórios, não uma especificação universal do CPS.
 
 ## 0.8.2 — classificação CPS cloud usada na agregação
 
