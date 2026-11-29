@@ -1,7 +1,7 @@
 {
   "id": "ignispyro-firepotential-3d",
   "name": "IGNISPYRO FirePotential 3D",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "area": "Platform",
   "status": "experimental",
   "url": "https://dsantananet.github.io/ignispyro-firepotential-3d/",
@@ -22,7 +22,10 @@
     "optional_MTG_detections",
     "manual_polygon_opening_points",
     "geographic_propagation_direction_arrows",
-    "opening_annotations_geojson_export"
+    "opening_annotations_geojson_export",
+    "waterway_y_junction_openings",
+    "100m_terrain_classes_aspect_slope_solar_exposure",
+    "opening_annotations_browser_local_storage"
   ],
   "operational": false,
   "solver_ready": false,
@@ -36,6 +39,11 @@
     "WindNinja execution",
     "operational fire spread",
     "verified MTG real-time feed",
-    "server_side_opening_annotation_persistence"
-  ]
+    "server_side_opening_annotation_persistence",
+    "verified real-time MTG feed"
+  ],
+  "data_sources": {
+    "waterways": "OpenStreetMap Overpass API; waterway Y-junctions only",
+    "terrain": "Mapzen Terrain Tiles / AWS SRTM mosaic; experimental 100m analysis grid"
+  }
 }
