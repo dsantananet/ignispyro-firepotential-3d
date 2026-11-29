@@ -1,4 +1,6 @@
 const assert=require('node:assert/strict'),Z=require('./dist/zones.js');
+const analytical=[{properties:{id:'A',cps:2,wind_ok:true,slope_ok:true,sun_ok:false,alignment_score:70}}],display=[{geometry:{type:'Polygon',coordinates:[]},properties:{id:'A',cps:1,wind_ok:true,slope_ok:false,sun_ok:false,display_tag:'kept'}}];
+Z.syncEnrichedProperties(analytical,display);assert.equal(display[0].properties.cps,2,'display must use locally reclassified analytical CPS before aggregation');assert.equal(display[0].properties.slope_ok,true);assert.equal(display[0].properties.display_tag,'kept');
 // Geometry helpers are injected: these tests exercise grouping and remapped IDs.
 const turf={featureCollection:features=>({features}),union:fc=>({geometry:{type:'MultiPolygon',coordinates:fc.features.map(f=>f.geometry.coordinates)}}),area:()=>10000,pointOnFeature:()=>({geometry:{type:'Point',coordinates:[0,0]}}),lineString:(coordinates,properties)=>({geometry:{type:'LineString',coordinates},properties})};
 const polygon=(id,w,s,a)=>({geometry:{type:'Polygon',coordinates:[[[0,0],[1,0],[1,1],[0,1],[0,0]]]},properties:{id,wind_ok:w,slope_ok:s,sun_ok:a,head_ros_bin:id,head_fireline_intensity_min_kw_m:100}});
