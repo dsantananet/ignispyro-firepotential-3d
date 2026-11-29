@@ -1,7 +1,7 @@
 /* Deterministic classes for finer CPS terrain polygons. */
 (function(root){
 'use strict';
-function sector(value,width){if(!Number.isFinite(value)||!Number.isFinite(width)||width<=0)throw new Error('Invalid sector input');return Math.floor((((value%360)+360)%360)/width);}
+function sector(value,width){if(!Number.isFinite(value)||!Number.isFinite(width)||width<=0)throw new Error('Invalid sector input');return Math.floor(((((value%360)+360)%360+width/2)%360)/width);}
 function signature(c,options={}){
  const aspectWidth=options.aspectWidth||45,slopeWidth=options.slopeWidth||5,exposureWidth=options.exposureWidth||0.2,windWidth=options.windWidth||45;
  const mask=c?.align?.mask,slope=c?.t?.slope,aspect=c?.t?.aspect,incidence=c?.align?.incidence,windFrom=c?.align?.wind_from;
