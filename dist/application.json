@@ -1,7 +1,7 @@
 {
   "id": "ignispyro-firepotential-3d",
   "name": "IGNISPYRO FirePotential 3D",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "area": "Platform",
   "status": "experimental",
   "url": "https://dsantananet.github.io/ignispyro-firepotential-3d/",
@@ -25,7 +25,9 @@
     "opening_annotations_geojson_export",
     "waterway_y_junction_openings",
     "100m_terrain_classes_aspect_slope_solar_exposure",
-    "opening_annotations_browser_local_storage"
+    "opening_annotations_browser_local_storage",
+    "weighted_terrain_alignment_index_0_100",
+    "terrain_aspect_slope_and_solar_exposure_weighted_score"
   ],
   "operational": false,
   "solver_ready": false,
@@ -45,5 +47,15 @@
   "data_sources": {
     "waterways": "OpenStreetMap Overpass API; waterway Y-junctions only",
     "terrain": "Mapzen Terrain Tiles / AWS SRTM mosaic; experimental 100m analysis grid"
+  },
+  "alignment_index": {
+    "scale": "0–100 relative index; not a fire probability",
+    "weights": {
+      "wind": 0.35,
+      "slope_uphill_aspect": 0.35,
+      "solar_incidence_aspect": 0.3
+    },
+    "terrain_sampling": "100m local grid; aspect/slope/solar classes preserved",
+    "experimental": true
   }
 }
