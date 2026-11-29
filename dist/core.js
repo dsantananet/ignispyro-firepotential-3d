@@ -21,6 +21,9 @@ function terrain(east,west,north,south,spacing){
  const slope=Math.atan(Math.hypot(gx,gy))*deg;
  return {slope,uphill:wrap(Math.atan2(gx,gy)*deg),aspect:wrap(Math.atan2(-gx,-gy)*deg)};
 }
+const SCORE_WEIGHTS=Object.freeze({wind:0.35,slope:0.35,solar:0.30});
+const clamp01=x=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
+function weightedAlignmentScore(windSupport,slopeSupport,solarSupport){return 100*(SCORE_WEIGHTS.wind*clamp01(windSupport)+SCORE_WEIGHTS.slope*clamp01(slopeSupport)+SCORE_WEIGHTS.solar*clamp01(solarSupport));}
 function classify(t,sun,travel,wind){
  const windSpeed=Math.hypot(wind.u,wind.v),toward=wrap(Math.atan2(wind.u,wind.v)*deg);
  const w=windSpeed>=.5&&delta(travel,toward)<=60;
@@ -31,10 +34,19 @@ function classify(t,sun,travel,wind){
  const wind_regime=windSpeed<.5?'calm':wa<=60?'with_wind':wa>=120?'against_wind':'crosswind';
  const slope_regime=t.slope<5?'flat':sa<=60?'upslope':sa>=120?'downslope':'cross_slope';
  const solar_regime=sun.alt<=0?'night':a?'favorable_incidence':'low_or_no_incidence';
- return {wind_regime,slope_regime,solar_regime,wind_angle_deg:wa,slope_angle_deg:sa,cps:Number(w)+Number(s)+Number(a),mask:Number(w)*4+Number(s)*2+Number(a),wind_ok:w,slope_ok:s,sun_ok:a,incidence,wind_speed:windSpeed*3.6,wind_from:wrap(toward+180)};
+ const wind_support=clamp01((windSpeed-0.5)/(8-0.5))*Math.max(0,Math.cos(wa*rad));
+ const slope_support=clamp01((t.slope-5)/(30-5))*Math.max(0,Math.cos(sa*rad));
+ const solar_support=sun.alt<=0?0:clamp01(incidence/0.7);
+ const alignment_score=weightedAlignmentScore(wind_support,slope_support,solar_support);
+ return {wind_regime,slope_regime,solar_regime,wind_angle_deg:wa,slope_angle_deg:sa,cps:Number(w)+Number(s)+Number(a),mask:Number(w)*4+Number(s)*2+Number(a),wind_ok:w,slope_ok:s,sun_ok:a,incidence,wind_support,slope_support,solar_support,alignment_score,score_weights:SCORE_WEIGHTS,wind_speed:windSpeed*3.6,wind_from:wrap(toward+180)};
 }
 function uniform(from,speed){const a=wrap(from+180)*rad;return {u:Math.sin(a)*speed/3.6,v:Math.cos(a)*speed/3.6};}
 function referenceBearing(mode,wind,radial,fixed){if(mode==='wind')return wrap(Math.atan2(wind.u,wind.v)/rad);if(mode==='fixed')return wrap(fixed);return wrap(radial);}
-const api={referenceBearing,solar,terrain,classify,uniform,wrap,delta,circularMean};
+function directionReference(metadata={}){
+ const requested=metadata.request?.travel_mode||metadata.travel_mode,reported=metadata.direction_reference_mode,valid=x=>['wind','radial','fixed'].includes(x);
+ const mode=valid(requested)?requested:valid(reported)?reported:'wind';
+ return {mode,source:valid(requested)?'scenario_request':valid(reported)?'result_metadata':'safe_default_wind',mismatch:valid(requested)&&valid(reported)&&requested!==reported,requested:valid(requested)?requested:null,reported:valid(reported)?reported:null};
+}
+const api={referenceBearing,directionReference,solar,terrain,classify,weightedAlignmentScore,scoreWeights:SCORE_WEIGHTS,uniform,wrap,delta,circularMean};
 root.CPS=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);

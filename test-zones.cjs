@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict'),Z=require('./dist/zones.js');
+// Geometry helpers are injected: these tests exercise grouping and remapped IDs.
+const turf={featureCollection:features=>({features}),union:fc=>({geometry:{type:'MultiPolygon',coordinates:fc.features.map(f=>f.geometry.coordinates)}}),area:()=>10000,pointOnFeature:()=>({geometry:{type:'Point',coordinates:[0,0]}}),lineString:(coordinates,properties)=>({geometry:{type:'LineString',coordinates},properties})};
+const polygon=(id,w,s,a)=>({geometry:{type:'Polygon',coordinates:[[[0,0],[1,0],[1,1],[0,1],[0,0]]]},properties:{id,wind_ok:w,slope_ok:s,sun_ok:a,head_ros_bin:id,head_fireline_intensity_min_kw_m:100}});
+const edge=(from,to)=>({properties:{from,to,shared_boundary_m:100}});
+const input=[polygon('A',true,true,true),polygon('B',true,true,true),polygon('C',true,false,true),polygon('D',false,true,true),polygon('E',true,true,true)];
+const before=JSON.stringify(input),out=Z.aggregate(input,[edge('A','B'),edge('B','C'),edge('C','D')],turf);
+assert.equal(out.polygons.length,4);assert.equal(out.edges.length,2);
+assert.equal(out.polygons[0].properties.source_unit_ids.length,2);
+assert(!('head_ros_bin' in out.polygons[0].properties));assert(!('head_fireline_intensity_min_kw_m' in out.polygons[0].properties));
+const ids=new Set(out.polygons.map(f=>f.properties.id));assert.equal(ids.size,4);assert(out.edges.every(f=>ids.has(f.properties.from)&&ids.has(f.properties.to)&&f.properties.from!==f.properties.to));
+assert.equal(JSON.stringify(input),before);
+assert.equal(Z.aggregate(input,[edge('A','B')],turf).polygons.length,4,'Disconnected equal components must not be bridged');
+assert.notEqual(Z.key(input[2].properties),Z.key(input[3].properties),'Different 2/3 pairs remain distinct');
+const east=polygon('east',true,true,true),south=polygon('south',true,true,true);Object.assign(east.properties,{aspect_sector:2,slope_band_deg:10,exposure_band:3,wind_sector:1});Object.assign(south.properties,{aspect_sector:4,slope_band_deg:10,exposure_band:3,wind_sector:1});assert.equal(Z.aggregate([east,south],[edge('east','south')],turf).polygons.length,2,'Different aspect classes must remain separate');const low={...east,properties:{...east.properties,id:'low',alignment_score_band:2}},high={...south,properties:{...south.properties,id:'high',alignment_score_band:7,aspect_sector:2}};assert.equal(Z.aggregate([low,high],[edge('low','high')],turf).polygons.length,2,'Different weighted score bands must remain distinct');
+console.log('General zones: same factors merge across physical values; 2/3 pairs, disconnected regions, source IDs and links preserved.');
+const small=polygon('small',true,true,true),large=polygon('large',true,false,true);
+Object.assign(small.properties,{area_ha:1,source_unit_ids:['small'],alignment_mask:7});Object.assign(large.properties,{area_ha:20,source_unit_ids:['large'],alignment_mask:5});
+const sample={polygons:[small,large],edges:[edge('small','large')]},snapshot=JSON.stringify(sample);
+const simplified=Z.dominant(sample,turf,100);
+assert.equal(simplified.polygons.length,2,'small patches with different CPS components must remain separate');assert.equal(simplified.exceptions.length,0,'do not hide a different CPS class as a point');assert(simplified.polygons.some(f=>f.properties.alignment_mask===7),'2/3 classification is retained');assert(simplified.polygons.some(f=>f.properties.alignment_mask===5),'1/3 classification is retained');assert.equal(JSON.stringify(sample),snapshot);
+large.properties.wind_ok=false;assert.equal(Z.dominant(sample,turf,100).exceptions.length,0,'Do not absorb across wind alignment');
+large.properties.wind_ok=true;small.properties.area_ha=3;assert.equal(Z.dominant(sample,turf,100).exceptions.length,0,'Patch exceeds two-cell limit');
+small.properties.area_ha=1;large.properties.area_ha=5;assert.equal(Z.dominant(sample,turf,100).exceptions.length,0,'Host must be at least ten times patch area');
+small.properties.area_ha=1;large.properties.area_ha=20;small.properties.aspect_sector=2;large.properties.aspect_sector=4;assert.equal(Z.dominant(sample,turf,100).exceptions.length,0,'Do not absorb a small terrain patch across aspect classes');
+console.log('Small patches: no cross-CPS relabeling, terrain constraints and input immutability passed.');

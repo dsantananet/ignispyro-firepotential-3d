@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node test.cjs && node test-topology.cjs && node test-weather.cjs && node test-data.cjs && node test-ninja.cjs && node test-global.cjs && node --check dist/app.js
+      - run: node test.cjs && node test-topology.cjs && node test-weather.cjs && node test-data.cjs && node test-ninja.cjs && node test-global.cjs && node test-corridor.cjs && node test-zones.cjs && node test-openings.cjs && node test-hydrography.cjs && node test-segmentation.cjs && node --check dist/app.js && node --check dist/opening-geometry.js && node --check dist/openings.js && node --check dist/hydrography.js && node --check dist/terrain-segmentation.js
       - run: python -m unittest discover -s engine -p test_global_extent.py
       - run: node tools/update-public-stations.cjs
       - run: node tools/update-mtg-snapshot.cjs
