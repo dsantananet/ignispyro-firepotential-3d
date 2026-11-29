@@ -42,6 +42,7 @@ function classify(t,sun,travel,wind){
 }
 function uniform(from,speed){const a=wrap(from+180)*rad;return {u:Math.sin(a)*speed/3.6,v:Math.cos(a)*speed/3.6};}
 function referenceBearing(mode,wind,radial,fixed){if(mode==='wind')return wrap(Math.atan2(wind.u,wind.v)/rad);if(mode==='fixed')return wrap(fixed);return wrap(radial);}
-const api={referenceBearing,solar,terrain,classify,weightedAlignmentScore,scoreWeights:SCORE_WEIGHTS,uniform,wrap,delta,circularMean};
+function directionReference(metadata={}){const requested=metadata.request?.travel_mode||metadata.travel_mode,reported=metadata.direction_reference_mode,valid=x=>['wind','radial','fixed'].includes(x);const mode=valid(requested)?requested:valid(reported)?reported:'wind';return {mode,source:valid(requested)?'scenario_request':valid(reported)?'result_metadata':'safe_default_wind',mismatch:valid(requested)&&valid(reported)&&requested!==reported,requested:valid(requested)?requested:null,reported:valid(reported)?reported:null};}
+const api={referenceBearing,directionReference,solar,terrain,classify,weightedAlignmentScore,scoreWeights:SCORE_WEIGHTS,uniform,wrap,delta,circularMean};
 root.CPS=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
