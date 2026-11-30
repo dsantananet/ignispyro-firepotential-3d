@@ -59,10 +59,19 @@ function renderStations(){
 function stationWind(){const station=stationList.find(s=>s.id===$('stationChoice').value),row=CPSStations.atTime(station,currentDate());return {...row,...CPS.uniform(row.from,row.speed)};}
 function windControls(){const manual=$('windMode').value==='manual';$('direction').disabled=!manual;$('speed').disabled=!manual;$('stationBox').hidden=$('windMode').value!=='station';}
 async function loadMTG(){try{const r=await fetch('data/mtg.geojson',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Sem alimentação MTG ligada.');mtgCollection=CPSMTG.normalize(await r.json());mtgAvailable=true;updateMTG();}catch{$('mtgInfo').textContent='MTG: alimentação automática não confirmada. Pode importar deteções GeoJSON com hora e origem verificáveis.';}}
-async function loadMTGWMS(){try{const r=await fetch('data/mtg-frame.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();const meta=await r.json();if(!Number.isFinite(Date.parse(meta.frame))||!Array.isArray(meta.coordinates)||meta.coordinates.length!==4)throw Error();mtgWMS=meta;updateMTGWMS();}catch{$('mtgWMSInfo').textContent='Imagem MTG oficial indisponível nesta ligação. As deteções importadas continuam separadas.';}}
+async function loadMTGWMS(){
+ const bases=['https://dsantananet.github.io/ignispyro-firepotential-3d/data/','data/'];
+ for(const base of bases){try{
+  const r=await fetch(base+'mtg-frame.json',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(10000)});
+  if(!r.ok)throw Error();const meta=await r.json();
+  if(!Number.isFinite(Date.parse(meta.frame))||!Array.isArray(meta.coordinates)||meta.coordinates.length!==4||meta.coordinates.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||Math.abs(p[0])>180||Math.abs(p[1])>90))throw Error();
+  mtgWMS={...meta,imageBase:base};updateMTGWMS();return;
+ }catch{}}
+ $('mtgWMSInfo').textContent='Imagem MTG oficial indisponível nesta ligação. As deteções importadas continuam separadas.';
+}
 function updateMTGWMS(){if(!ready||!mtgWMS)return;const selected=currentDate().getTime(),time=Date.parse(mtgWMS.frame);if(map.getLayer('mtg-wms-layer'))map.removeLayer('mtg-wms-layer');if(map.getSource('mtg-wms'))map.removeSource('mtg-wms');mtgFrame=null;
  const age=(Date.now()-time)/60000;if(!Number.isFinite(selected)||selected<time||selected-time>3600000){$('mtgWMSInfo').textContent=`MTG oficial · imagem disponível ${mtgWMS.frame.slice(0,16)} UTC · idade ${Math.max(0,age).toFixed(0)} min. Só é mostrada para análises entre a hora da imagem e 60 min depois; use a hora da imagem.`;return;}
- mtgFrame=mtgWMS.frame;map.addSource('mtg-wms',{type:'image',url:'data/mtg-frame.png?v='+encodeURIComponent(mtgFrame),coordinates:mtgWMS.coordinates});map.addLayer({id:'mtg-wms-layer',type:'raster',source:'mtg-wms',layout:{visibility:$('mtgWMS').checked?'visible':'none'},paint:{'raster-opacity':.85}},'wind-line');
+ mtgFrame=mtgWMS.frame;map.addSource('mtg-wms',{type:'image',url:(mtgWMS.imageBase||'data/')+'mtg-frame.png?v='+encodeURIComponent(mtgFrame),coordinates:mtgWMS.coordinates});map.addLayer({id:'mtg-wms-layer',type:'raster',source:'mtg-wms',layout:{visibility:$('mtgWMS').checked?'visible':'none'},paint:{'raster-opacity':.85}},'wind-line');
  $('mtgWMSInfo').textContent=`MTG FRP · imagem ${mtgFrame.slice(0,16)} UTC · idade ${Math.max(0,age).toFixed(0)} min. Snapshot do WMS oficial EUMETSAT LSA SAF, CC BY 4.0. Produto em demonstração: frequência 10 min, latência do fornecedor até 45 min; atualização GitHub agendada a cada 10 min, sujeita a atrasos. Sem deteção não significa ausência de fogo.`;
 }
 function updateMTG(){if(!ready)return;const data=CPSMTG.windowAt(mtgCollection,currentDate());map.getSource('mtg').setData(data);if(!mtgAvailable)return;const latest=mtgCollection.latest_observation,lag=latest?(Date.now()-Date.parse(latest))/60000:null;$('mtgInfo').textContent=`MTG · ${data.features.length} deteções na hora até ${currentDate().toISOString().slice(0,16)} UTC. ${latest?`Última deteção na fonte: ${latest.slice(0,16)} UTC · idade ${Math.max(0,lag).toFixed(0)} min. ${lag>30?'Dados antigos; não são tempo real.':'Deteções recentes; a idade da deteção não mede a latência total do sistema.'}`:'Sem deteções no ficheiro; não prova ausência de fogo.'}`;}
