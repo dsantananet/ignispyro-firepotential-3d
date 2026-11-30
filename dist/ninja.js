@@ -21,13 +21,16 @@ async function calculate(scenario,status){
 }
 async function refreshJobs(){if(!onNAS)return;const data=await json('/api/firepotential/jobs');const select=document.getElementById('savedJob');select.replaceChildren();for(const job of data.jobs){const option=document.createElement('option');option.value=job.id;const b=job.bbox,area=Array.isArray(b)&&b.length===4?`${((b[1]+b[3])/2).toFixed(3)}°, ${((b[0]+b[2])/2).toFixed(3)}° · `:'';option.textContent=`${area}${String(job.valid_time||job.created_at).slice(0,16).replace('T',' ')} · ${job.hours||'?'}h · ${job.status}`;option.disabled=job.status!=='completed';select.append(option);}document.getElementById('savedCloud').hidden=false;document.getElementById('openSaved').disabled=!data.jobs.some(j=>j.status==='completed');}
 async function getSaved(id){if(!/^[a-f0-9-]{36}$/.test(id))throw Error('Resultado inválido.');currentResult=await json('/api/firepotential/jobs/'+id+'/result');return currentResult;}
+async function refreshHealthStatus(info,attempt=0){
+ const health=await json('/api/firepotential/status');info.textContent=health.github_connected===true?'Motor web: GitHub ligado; resultados e ligações na base de dados do NAS.':health.github_check_pending?'A verificar a ligação ao motor. Os resultados guardados continuam disponíveis.':health.github_error==='github_authorization_required'?'O administrador precisa de renovar a ligação GitHub do motor.':health.github_configured?'O serviço de cálculo GitHub está temporariamente indisponível.':'Ligação GitHub do NAS por configurar.';
+ if(health.github_check_pending&&attempt<5)setTimeout(()=>refreshHealthStatus(info,attempt+1).catch(()=>{}),2000);
+}
 async function initialize(){
  const form=document.getElementById('cloudConnection'),info=document.getElementById('ninjaInfo');
  if(!onNAS)return;
  document.getElementById('openLocal').hidden=true;
  form.hidden=true;
- try{const health=await json('/api/firepotential/status');info.textContent=health.github_connected===true?'Motor web: GitHub ligado; resultados e ligações na base de dados do NAS.':health.github_error==='github_authorization_required'?'O administrador precisa de renovar a ligação GitHub do motor.':health.github_configured?'O serviço de cálculo GitHub está temporariamente indisponível.':'Ligação GitHub do NAS por configurar.';
-  const actor=await session();form.hidden=!(actor.user?.administrator===true&&actor.administrationGranted===true);await refreshJobs();
+ try{const actor=await session();form.hidden=!(actor.user?.administrator===true&&actor.administrationGranted===true);await refreshHealthStatus(info);await refreshJobs();
  }catch(error){info.textContent=error.message||'Motor web temporariamente indisponível.';}
  form.addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('githubConnectionToken'),message=document.getElementById('connectionStatus');try{const s=await session();await json('/api/firepotential/connection',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':s.csrf},body:JSON.stringify({token:input.value}),signal:AbortSignal.timeout(30000)});message.textContent='Ligação verificada e guardada no NAS. Já pode gerar a análise.';info.textContent='GitHub ligado · cálculo remoto · resultados na base de dados.';}catch(error){message.textContent=error.message;}finally{input.value='';}});
 }
