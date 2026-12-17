@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 const dgtBounds=[-9.60,36.85,-6.05,42.20];
-const dgt=band=>({tiles:['https://geo.dgterritorio.gov.pt/wms/ortos2025?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=Ortos2025-'+band+'&STYLES=&FORMAT=image/jpeg&SRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}'],bounds:dgtBounds,maxzoom:19,attribution:'DGT · Ortofotografia 2025 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'});
+const dgt=band=>({tiles:['https://geo.dgterritorio.gov.pt/wms/ortos2025?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=Ortos2025-'+band+'&STYLES=&FORMAT=image/png&TRANSPARENT=TRUE&SRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}'],bounds:dgtBounds,maxzoom:19,attribution:'Fonte: Direção-Geral do Território (DGT) · Ortofotografia 2025 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'});
 const definitions={
  topo:{name:'Topográfico',tiles:['https://a.tile.opentopomap.org/{z}/{x}/{y}.png'],maxzoom:17,attribution:'Dados © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM | Estilo © OpenTopoMap (CC BY-SA)'},
  street:{name:'OpenStreetMap'},
