@@ -1,0 +1,34 @@
+[
+  {
+    "package": "topojson-server",
+    "version": "3.0.1",
+    "url": "https://unpkg.com/topojson-server@3.0.1/dist/topojson-server.min.js",
+    "file": "topojson-server-3.0.1.min.js",
+    "sha256": "5c06cdfaae02fc29dd750005fcf169fac5aa75d778321542ac119349b88bbee7",
+    "bytes": 8847
+  },
+  {
+    "package": "topojson-server",
+    "version": "3.0.1",
+    "url": "https://unpkg.com/topojson-server@3.0.1/LICENSE",
+    "file": "topojson-server-3.0.1-LICENSE",
+    "sha256": "4c4d15b635e04e691825a76db7d33f7f2033b55669a7430011694f31e6c65999",
+    "bytes": 734
+  },
+  {
+    "package": "topojson-client",
+    "version": "3.1.0",
+    "url": "https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js",
+    "file": "topojson-client-3.1.0.min.js",
+    "sha256": "25cd02ae486cc5063e0215a4e4cfb15de83700c87ac48bac4d57dc6aaf3ebb89",
+    "bytes": 7169
+  },
+  {
+    "package": "topojson-client",
+    "version": "3.1.0",
+    "url": "https://unpkg.com/topojson-client@3.1.0/LICENSE",
+    "file": "topojson-client-3.1.0-LICENSE",
+    "sha256": "4c4d15b635e04e691825a76db7d33f7f2033b55669a7430011694f31e6c65999",
+    "bytes": 734
+  }
+]

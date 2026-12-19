@@ -31,11 +31,11 @@ function trackPopup(p){clearPopup();activePopup=p;return p;}
 function invalidate(message){clearPopup();stopCloudPlayback();$('cloudTimeline').hidden=true;revision++;result=null;if(ready&&map.getSource('corridor'))map.getSource('corridor').setData(fc([]));labelMarkers.forEach(m=>m.remove());labelMarkers=[];$('export').disabled=true;if(ready){if(map.getSource('cloud-perimeter'))map.getSource('cloud-perimeter').setData(fc([]));for(const id of ['exceptions','polys','nodes','edges','wind','prop'])map.getSource(id).setData(fc([]));}$('stats').textContent='ANÁLISE POR GERAR · PARÂMETROS ATUAIS';if(message)status(message);}
 function updateOrigin(){
  if(marker){marker.remove();marker=null;}
- $('generate').disabled=!origin||busy;
- if(!origin){$('originCaption').textContent='PORTUGAL';$('originName').textContent='ESCOLHER ORIGEM';map.getSource('origin').setData(fc([]));showSolar();return;}
+ $('generate').disabled=!ready||!origin||busy;
+ if(!origin){$('originCaption').textContent='PORTUGAL';$('originName').textContent='ESCOLHER ORIGEM';map.getSource('origin')?.setData(fc([]));showSolar();return;}
  const c=turf.centroid(origin).geometry.coordinates;$('originCaption').textContent='ORIGEM · WGS84';$('originName').textContent=c[1].toFixed(3)+'°, '+c[0].toFixed(3)+'°';
  if(origin.geometry.type==='Point'){const el=document.createElement('div');el.className='origin';marker=new maplibregl.Marker({element:el}).setLngLat(origin.geometry.coordinates).addTo(map);$('originLat').value=c[1].toFixed(5);$('originLon').value=c[0].toFixed(5);}
- map.getSource('origin').setData(fc([origin]));showSolar();
+ map.getSource('origin')?.setData(fc([origin]));showSolar();
 }
 function setMode(m){mode=m;vertices=[];labelMarkers.forEach(l=>l.getElement().style.pointerEvents=m==='inspect'?'auto':'none');$('drawActions').hidden=m!=='polygon';$('point').classList.toggle('active',m==='point');$('polygon').classList.toggle('active',m==='polygon');map.getCanvas().style.cursor=m==='inspect'?'grab':'crosshair';if(ready)map.getSource('draft').setData(fc([]));status(m==='polygon'?'Clique para inserir vértices. Use Concluir desenho (mínimo 3).':m==='point'?'Clique no mapa para marcar a origem.':'Clique num polígono ou numa seta para consultar.');}
 function draft(){map.getSource('draft').setData(fc(vertices.length>=2?[turf.lineString(vertices.length>=3?[...vertices,vertices[0]]:vertices)]:vertices.map(p=>turf.point(p))));$('selection').textContent=`Desenho: ${vertices.length} vértices.`;}
@@ -279,18 +279,19 @@ window.addEventListener('unhandledrejection',e=>{status(`Falha ao carregar: ${e.
 function generalizeResult(){
  if(!result.generalSource)result.generalSource=JSON.parse(JSON.stringify({polygons:result.polys.features,edges:result.edges.features}));
  const exact=CPSZones.aggregate(result.generalSource.polygons,result.generalSource.edges,turf);
- const z=$('smallPatches').checked?CPSZones.dominant(exact,turf,result.metadata.grid_m||result.metadata.analysis_grid_m):{...exact,exceptions:[]};
+ const z={...exact,exceptions:[]};
  result.exceptions=fc(z.exceptions||[]);result.metadata.cartographic_generalisation=z.cartographic_generalisation||{enabled:false};
  result.polys.features.splice(0,result.polys.features.length,...z.polygons);
  result.nodes.features.splice(0,result.nodes.features.length,...z.nodes);
  result.edges.features.splice(0,result.edges.features.length,...z.edges);
  result.displayEdges=strongEdges(result.edges.features,result.polys.features,result.metadata.grid_m||100);result.metadata.strong_links={shown:result.displayEdges.length,total:result.edges.features.length,method:'top two neighbours per polygon; score = 45% lower endpoint terrain alignment + 30% directional compatibility + 25% shared-boundary support; minimum 0.32',meaning:'cartographic connectivity screen only; it does not modify polygon scores or simulate fire transmission'};
- result.displayPolys=fc(z.polygons);
+ const refined=$('smallPatches').checked?CPSPolygonDisplay.display(z.polygons,turf):{features:z.polygons,metadata:{method:'analytical_boundaries',analytical_geometry_preserved:true}};result.displayPolys=fc(refined.features);
  if(result.corridor)result.corridorIds=new Set(result.polys.features.filter(f=>turf.booleanIntersects(f,result.corridor)).map(f=>f.properties.id));
  result.metadata.general_zones={original_polygons:exact.original_count,exact_zones:exact.polygons.length,zones:z.polygons.length,rule:'same_directional_alignment_components_edge_connected;weighted_score_20_point_band;aspect_90deg;slope_10deg;solar_0.3;wind_90deg;physical_values_on_vectors;optional_small_patch_generalisation'};
- result.metadata.smoothing={method:'none_general_zone_analytical_geometry',analytical_geometry_preserved:true};
+ result.metadata.smoothing=refined.metadata;
 }
 
 function visibleExceptions(){const ids=new Set(visibleFeatures(result.polys.features).flatMap(f=>f.properties.source_unit_ids||[]));return (result.exceptions?.features||[]).filter(f=>(f.properties.source_unit_ids||[]).some(id=>ids.has(id)));}
 $('smallPatches').onchange=()=>{if(!result)return;generalizeResult();labelMarkers.forEach(m=>m.remove());labelMarkers=[];for(const n of result.nodes.features){const el=document.createElement('button');el.className='poly-label';el.textContent=n.properties.id;el.title=n.properties.id+' · alinhamento dominante';el.style.display=$('labels').checked?'':'none';el.onclick=e=>{e.stopPropagation();popup(n,n.geometry.coordinates);};labelMarkers.push(new maplibregl.Marker({element:el}).setLngLat(n.geometry.coordinates).addTo(map));}applyCorridor();applyLayer();};
+
 
