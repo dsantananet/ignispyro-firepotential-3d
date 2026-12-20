@@ -18,6 +18,7 @@ if(launch.get('wind')==='ninja'||(CPSNinja.onNAS&&!scenarioWind))$('windMode').v
 
 try{const g=JSON.parse(launch.get('geometry')||'null');if(g&&g.type==='Polygon'&&JSON.stringify(g).length<12000){const f=turf.feature(g);if(!turf.kinks(f).features.length&&turf.area(f)>100)origin=f;}}catch{}
 const tileCache=new Map();
+maplibregl.setMaxParallelImageRequests(2); // Match the bounded public OGC reader.
 const map=new maplibregl.Map({container:'map',center:origin?turf.centroid(origin).geometry.coordinates:[-8,39.6],zoom:origin?12.3:6.2,pitch:origin?60:0,bearing:origin?-28:0,maxPitch:80,style:{version:8,glyphs:'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',sources:{base:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© OpenStreetMap contributors'},dem:{type:'raster-dem',tiles:[DEM],encoding:'terrarium',tileSize:256,maxzoom:14,attribution:'Terrain: Mapzen / AWS; SRTM courtesy USGS · sources: tilezen/joerd'}},layers:[{id:'base',type:'raster',source:'base',paint:{'raster-saturation':-.65,'raster-brightness-min':.18}},{id:'shade',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':.45,'hillshade-shadow-color':'#314937','hillshade-highlight-color':'#f9f3dc'}}]}});
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');
 const status=s=>$('status').textContent=s;
